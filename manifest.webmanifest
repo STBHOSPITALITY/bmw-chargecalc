@@ -1,0 +1,10 @@
+{
+  "name": "BMW ChargeCalc",
+  "short_name": "ChargeCalc",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c1218",
+  "theme_color": "#101820",
+  "description": "BMW i4 M50 public charging cost and time calculator"
+}
