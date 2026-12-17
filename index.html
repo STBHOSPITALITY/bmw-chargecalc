@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820"><meta name="description" content="BMW i4 M50 public EV charging cost and time calculator.">
+<link rel="manifest" href="./manifest.webmanifest"><title>BMW ChargeCalc</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1218;--panel:#151f28;--line:#2b3b48;--text:#f3f6f8;--muted:#9aabb8;--green:#65d69a;--blue:#72b8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#1c3441,transparent 60%),var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:760px;margin:auto;padding:20px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 20px}.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.top h1{font-size:28px;line-height:1.1;margin:5px 0}.sub,.hint,.note{color:var(--muted);font-size:12px}.car{font-size:36px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px}
+.card{background:linear-gradient(160deg,#18242e,#121a22);border:1px solid var(--line);border-radius:20px;padding:17px;margin:14px 0;box-shadow:0 12px 35px #0002}h2{font-size:16px;margin:0 0 13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin:11px 0}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}
+input{width:100%;background:#0c141b;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);font:inherit;min-width:0}input:focus{outline:2px solid #72b8ff66;border-color:var(--blue)}input[type=range]{padding:0;accent-color:var(--green)}.rangehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.rangehead strong{font-size:23px}
+.pills{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.pill,.btn{border:1px solid var(--line);border-radius:10px;background:#0c141b;color:var(--text);padding:10px 5px;font-weight:700}.pill.active{border-color:var(--green);background:#183328;color:var(--green)}.btn{background:#1d2a35;padding:11px 13px}.btn.primary{background:var(--green);color:#082014;border-color:var(--green)}.toggle{display:flex;gap:8px;margin-top:12px}.toggle button{flex:1}
+.results{background:linear-gradient(145deg,#183329,#14251f);border:1px solid #2e654a;border-radius:18px;padding:17px}.total{text-align:center;padding:8px 0 16px}.total small{color:#b6d8c5}.total strong{display:block;font-size:38px;color:var(--green)}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{background:#0c1712aa;border:1px solid #ffffff12;border-radius:13px;padding:12px}.metric small{display:block;color:#b6c9bd;font-size:11px}.metric strong{font-size:20px;display:block;margin-top:3px}.breakdown{border-top:1px solid #ffffff22;margin-top:14px;padding-top:12px}.line{display:flex;justify-content:space-between;gap:10px;margin:7px 0;font-size:13px}.line span:first-child{color:#b6c9bd}.note{line-height:1.5}.warn{color:#ffd38a}.history-item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}.history-item small{display:block;color:var(--muted)}.footer{text-align:center;color:var(--muted);font-size:11px;margin:20px 0}
+@media(min-width:600px){main{padding-top:32px}.card{padding:21px}.top h1{font-size:32px}}
+</style></head><body><main>
+<header class="top"><div><div class="eyebrow">EV charging companion</div><h1>BMW ChargeCalc</h1><div class="sub">BMW i4 M50 · public charging first</div></div><div class="car" aria-hidden="true">⚡</div></header>
+<section class="card"><h2>01 · Battery level</h2><div class="grid">
+<div class="field"><div class="rangehead"><label for="start">Plug in at</label><strong id="startOut">10%</strong></div><input id="start" type="range" min="0" max="99" value="10"></div>
+<div class="field"><div class="rangehead"><label for="target">Charge to</label><strong id="targetOut">80%</strong></div><input id="target" type="range" min="1" max="100" value="80"></div></div>
+<div class="field"><label for="capacity">Usable battery capacity (kWh)</label><input id="capacity" type="number" min="1" step=".1" value="81.3"></div></section>
+<section class="card"><h2>02 · Public charger & tariff</h2><div class="field"><label>Advertised charger power</label><div class="pills" id="presets">
+<button class="pill" data-power="50">50 kW</button><button class="pill active" data-power="150">150 kW</button><button class="pill" data-power="200">200 kW</button><button class="pill" data-power="350">350 kW</button></div></div>
+<div class="grid"><div class="field"><label for="power">Charger power (kW)</label><input id="power" type="number" min="1" value="150"></div><div class="field"><label for="price">Tariff (p/kWh)</label><input id="price" type="number" min="0" step=".1" value="65"></div></div>
+<div class="grid"><div class="field"><label for="fee">Session fee (£)</label><input id="fee" type="number" min="0" step=".01" value="0"></div><div class="field"><label for="eff">Charging efficiency (%)</label><input id="eff" type="number" min="1" max="100" value="95"></div></div>
+<div class="field"><label for="avg">Average charging power override (kW, optional)</label><input id="avg" type="number" min="1" placeholder="Automatic curve estimate"><div class="hint">Enter an average power if your car or charger reports one. Otherwise the reference curve is used.</div></div></section>
+<section class="card"><h2>03 · Charging estimate</h2><div class="results" aria-live="polite"><div class="total"><small>Estimated total session cost</small><strong id="cost">£0.00</strong></div>
+<div class="metrics"><div class="metric"><small>Estimated charging time</small><strong id="time">—</strong></div><div class="metric"><small>Energy into battery</small><strong id="added">—</strong></div><div class="metric"><small>Average charging speed</small><strong id="speed">—</strong></div><div class="metric"><small>Energy billed (grid)</small><strong id="grid">—</strong></div></div>
+<div class="breakdown"><div class="line"><span>Energy cost</span><b id="energyCost">—</b></div><div class="line"><span>Session fee</span><b id="feeOut">—</b></div><div class="line"><span>Cost per battery percentage point</span><b id="perPoint">—</b></div><div class="line"><span>Charge window</span><b id="window">—</b></div></div></div>
+<p class="note warn" id="warning">Estimate only. Real charging depends on battery temperature, preconditioning, charger sharing and vehicle conditions.</p>
+<div class="toggle"><button class="btn primary" id="save">Save session</button><button class="btn" id="copy">Copy summary</button></div></section>
+<section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Recent sessions</h2><button class="btn" id="clear" style="padding:7px 10px;font-size:12px">Clear</button></div><div id="history" class="note" style="margin-top:10px">Saved calculations stay on this device.</div></section>
+<div class="footer">BMW ChargeCalc · Reference curve is an estimate, not live vehicle telemetry. Always use the charger display for actual session information.</div>
+</main><script>
+const $=id=>document.getElementById(id),ids=['start','target','capacity','power','price','fee','eff','avg'];
+const pounds=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(n),num=id=>Number($(id).value);
+const curve=[1,40,79,117,156,195,197,197,198,199,200,201,201,202,203,205,205,205,205,197,197,181,181,182,182,183,174,175,175,168,168,168,158,162,162,163,158,158,158,144,144,144,144,144,144,125,125,126,126,126,126,115,115,115,116,105,105,105,100,102,102,96,97,94,93,91,92,89,90,88,87,87,84,84,84,79,77,70,70,71,67,59,59,59,59,59,59,52,52,52,50,48,45,44,43,38,34,29,25,20,20];
+function calculate(){
+ const [s,t,c,p,rate,fee,eff]=['start','target','capacity','power','price','fee','eff'].map(num),override=$('avg').value.trim()===''?null:Number($('avg').value);
+ $('startOut').textContent=s+'%';$('targetOut').textContent=t+'%';
+ const valid=[s,t,c,p,rate,fee,eff].every(Number.isFinite)&&s>=0&&t<=100&&t>s&&c>0&&p>0&&rate>=0&&fee>=0&&eff>0&&eff<=100&&(override===null||(Number.isFinite(override)&&override>0));
+ if(!valid){$('cost').textContent='Check inputs';['time','added','speed','grid','energyCost','feeOut','perPoint','window'].forEach(id=>$(id).textContent='—');return null}
+ const batteryKwh=c*(t-s)/100,gridKwh=batteryKwh/(eff/100),stationCap=Math.min(p,205);
+ const integrate=(from,to,efficiency)=>{let total=0;for(let soc=from;soc<to;soc++){const mid=soc+.5,low=Math.floor(mid),frac=mid-low,curvePower=curve[low]+(curve[Math.min(100,low+1)]-curve[low])*frac,stationPower=Math.min(stationCap,curvePower);total+=(c/100)/(efficiency/100)/stationPower}return total};
+ let hours;
+ if(override!==null)hours=gridKwh/override;
+ else{let benchmarkMinutes;if(p<=50)benchmarkMinutes=72*(50/p);else if(p<=150)benchmarkMinutes=72+(34-72)*(p-50)/100;else if(p<205)benchmarkMinutes=34+(28-34)*(p-150)/55;else benchmarkMinutes=28;
+ const referenceCurveTime=integrate(10,80,95),rawSessionTime=integrate(s,t,eff);hours=rawSessionTime*(benchmarkMinutes/60)/referenceCurveTime}
+ const avg=gridKwh/hours,energyCost=gridKwh*rate/100,total=energyCost+fee;
+ $('cost').textContent=pounds(total);$('time').textContent=Math.floor(hours)+'h '+Math.round(hours%1*60)+'m';$('added').textContent=batteryKwh.toFixed(1)+' kWh';$('speed').textContent=avg.toFixed(0)+' kW';$('grid').textContent=gridKwh.toFixed(1)+' kWh';
+ $('energyCost').textContent=pounds(energyCost);$('feeOut').textContent=pounds(fee);$('perPoint').textContent=pounds(total/(t-s));$('window').textContent=s+'% → '+t+'%';
+ $('warning').textContent=override!==null?'Time uses your manually entered average charging power.':'Time uses the published reference charging curve, normalised to published 10–80% rapid-charging benchmarks (50 kW: 72 min; 150 kW: 34 min; 350 kW: 28 min). Real results vary.';
+ return{s,t,c,p,rate,fee,eff,batteryKwh,gridKwh,avg,hours,energyCost,total};
+}
+ids.forEach(id=>$(id).addEventListener('input',calculate));
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-power]');if(!b)return;$('power').value=b.dataset.power;document.querySelectorAll('.pill').forEach(x=>x.classList.toggle('active',x===b));calculate()});
+function summary(r){return 'BMW ChargeCalc session\nBattery: '+r.s+'% → '+r.t+'%\nCharger: '+r.p+' kW advertised\nAverage power estimate: '+r.avg.toFixed(1)+' kW\nTariff: '+r.rate+'p/kWh\nEnergy into battery: '+r.batteryKwh.toFixed(2)+' kWh\nEnergy billed: '+r.gridKwh.toFixed(2)+' kWh\nEstimated time: '+Math.floor(r.hours)+'h '+Math.round(r.hours%1*60)+'m\nTotal: '+pounds(r.total)}
+$('copy').onclick=async()=>{const r=calculate();if(!r)return;try{await navigator.clipboard.writeText(summary(r));$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy summary',1400)}catch{$('copy').textContent='Copy unavailable'}};
+function getHistory(){try{return JSON.parse(localStorage.getItem('chargecalc-history')||'[]')}catch{return[]}}
+function renderHistory(){const h=getHistory();$('history').innerHTML=h.length?h.map(x=>'<div class="history-item"><div><b>'+x.s+'% → '+x.t+'%</b><small>'+new Date(x.date).toLocaleDateString('en-GB')+' · '+x.p+' kW · '+x.rate+'p/kWh</small></div><b>'+pounds(x.total)+'</b></div>').join(''):'Saved calculations stay on this device.'}
+$('save').onclick=()=>{const r=calculate();if(!r)return;const h=getHistory();h.unshift({...r,date:new Date().toISOString()});localStorage.setItem('chargecalc-history',JSON.stringify(h.slice(0,20)));renderHistory();$('save').textContent='Saved';setTimeout(()=>$('save').textContent='Save session',1400)};
+$('clear').onclick=()=>{if(confirm('Clear all saved sessions on this device?')){localStorage.removeItem('chargecalc-history');renderHistory()}};
+calculate();renderHistory();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
