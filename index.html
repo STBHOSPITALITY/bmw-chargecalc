@@ -28,10 +28,31 @@ input{width:100%;background:#0c141b;border:1px solid var(--line);border-radius:1
 <div class="breakdown"><div class="line"><span>Energy cost</span><b id="energyCost">—</b></div><div class="line"><span>Session fee</span><b id="feeOut">—</b></div><div class="line"><span>Cost per battery percentage point</span><b id="perPoint">—</b></div><div class="line"><span>Charge window</span><b id="window">—</b></div></div></div>
 <p class="note warn" id="warning">Estimate only. Real charging depends on battery temperature, preconditioning, charger sharing and vehicle conditions.</p>
 <div class="toggle"><button class="btn primary" id="save">Save session</button><button class="btn" id="copy">Copy summary</button></div></section>
+<section class="card"><h2>04 · Home charging comparison</h2>
+<div class="note">Compare this public session with charging at home on your Octopus Intelligent Go tariff. Your six discounted hours can be scheduled at different times by Octopus.</div>
+<div class="grid">
+<div class="field"><label for="homeOffpeak">Off-peak rate (p/kWh)</label><input id="homeOffpeak" type="number" min="0" step=".1" value="7"></div>
+<div class="field"><label for="homePeak">Standard rate (p/kWh)</label><input id="homePeak" type="number" min="0" step=".1" placeholder="Enter your rate"></div>
+<div class="field"><label for="homeHours">Discounted hours per day</label><input id="homeHours" type="number" min="0" max="24" step=".5" value="6"></div>
+<div class="field"><label for="homePower">Home charger power (kW)</label><input id="homePower" type="number" min="1" step=".1" value="7"></div>
+<div class="field"><label for="homeEff">Home charging efficiency (%)</label><input id="homeEff" type="number" min="1" max="100" value="90"></div>
+</div>
+<div class="results" style="margin-top:12px;background:linear-gradient(145deg,#172b3b,#14212d);border-color:#35536b">
+<div class="total"><small>Equivalent home charging cost</small><strong id="homeCost">Enter peak rate</strong></div>
+<div class="metrics">
+<div class="metric"><small>Public charging cost</small><strong id="comparePublic">—</strong></div>
+<div class="metric"><small>Public charging premium</small><strong id="homeSaving">—</strong></div>
+<div class="metric"><small>Energy in 6 discounted hours</small><strong id="homeCheap">—</strong></div>
+<div class="metric"><small>Energy at standard rate</small><strong id="homePeakEnergy">—</strong></div>
+</div>
+<div class="breakdown"><div class="line"><span>Home charging time (at set power)</span><b id="homeTime">—</b></div><div class="line"><span>Discounted energy cost</span><b id="homeCheapCost">—</b></div><div class="line"><span>Standard-rate energy cost</span><b id="homePeakCost">—</b></div></div>
+</div>
+<p class="note" id="homeNote">The comparison uses one six-hour discounted allocation for this session. It assumes a 7 kW home charger and 90% home charging efficiency; both are editable. Enter your standard rate to complete comparisons where the session exceeds the discounted energy allowance.</p>
+</section>
 <section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Recent sessions</h2><button class="btn" id="clear" style="padding:7px 10px;font-size:12px">Clear</button></div><div id="history" class="note" style="margin-top:10px">Saved calculations stay on this device.</div></section>
 <div class="footer">BMW ChargeCalc · Reference curve is an estimate, not live vehicle telemetry. Always use the charger display for actual session information.</div>
 </main><script>
-const $=id=>document.getElementById(id),ids=['start','target','capacity','power','price','fee','eff','avg'];
+const $=id=>document.getElementById(id),ids=['start','target','capacity','power','price','fee','eff','avg','homeOffpeak','homePeak','homeHours','homePower','homeEff'];
 const pounds=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(n),num=id=>Number($(id).value);
 const curve=[1,40,79,117,156,195,197,197,198,199,200,201,201,202,203,205,205,205,205,197,197,181,181,182,182,183,174,175,175,168,168,168,158,162,162,163,158,158,158,144,144,144,144,144,144,125,125,126,126,126,126,115,115,115,116,105,105,105,100,102,102,96,97,94,93,91,92,89,90,88,87,87,84,84,84,79,77,70,70,71,67,59,59,59,59,59,59,52,52,52,50,48,45,44,43,38,34,29,25,20,20];
 function calculate(){
@@ -49,9 +70,9 @@ function calculate(){
  $('cost').textContent=pounds(total);$('time').textContent=Math.floor(hours)+'h '+Math.round(hours%1*60)+'m';$('added').textContent=batteryKwh.toFixed(1)+' kWh';$('speed').textContent=avg.toFixed(0)+' kW';$('grid').textContent=gridKwh.toFixed(1)+' kWh';
  $('energyCost').textContent=pounds(energyCost);$('feeOut').textContent=pounds(fee);$('perPoint').textContent=pounds(total/(t-s));$('window').textContent=s+'% → '+t+'%';
  $('warning').textContent=override!==null?'Time uses your manually entered average charging power.':'Time uses the published reference charging curve, normalised to published 10–80% rapid-charging benchmarks (50 kW: 72 min; 150 kW: 34 min; 350 kW: 28 min). Real results vary.';
- return{s,t,c,p,rate,fee,eff,batteryKwh,gridKwh,avg,hours,energyCost,total};
+ const result={s,t,c,p,rate,fee,eff,batteryKwh,gridKwh,avg,hours,energyCost,total};updateHomeComparison(result);return result;
 }
-ids.forEach(id=>$(id).addEventListener('input',calculate));
+function updateHomeComparison(r){\n const off=num('homeOffpeak'),peakRaw=$('homePeak').value.trim(),peak=peakRaw===''?null:Number(peakRaw),hours=num('homeHours'),charger=num('homePower'),eff=num('homeEff');\n const valid=[off,hours,charger,eff].every(Number.isFinite)&&off>=0&&hours>=0&&hours<=24&&charger>0&&eff>0&&eff<=100&&(peak===null||(Number.isFinite(peak)&&peak>=0));\n if(!valid){$('homeCost').textContent='Check home rates';['comparePublic','homeSaving','homeCheap','homePeakEnergy','homeTime','homeCheapCost','homePeakCost'].forEach(id=>$(id).textContent='—');return}\n const homeGrid=r.batteryKwh/(eff/100),discountedCapacity=charger*hours,cheapGrid=Math.min(homeGrid,discountedCapacity),peakGrid=Math.max(0,homeGrid-cheapGrid),cheapCost=cheapGrid*off/100,peakCost=peak===null?null:peakGrid*peak/100,homeTotal=peakCost===null?(peakGrid===0?cheapCost:null):cheapCost+peakCost;\n $('homeCost').textContent=homeTotal===null?'Enter peak rate':pounds(homeTotal);$('comparePublic').textContent=pounds(r.total);$('homeSaving').textContent=homeTotal===null?'—':(r.total-homeTotal>=0?'Public +':'Home +')+pounds(Math.abs(r.total-homeTotal));\n $('homeCheap').textContent=cheapGrid.toFixed(1)+' kWh';$('homePeakEnergy').textContent=peakGrid.toFixed(1)+' kWh';$('homeTime').textContent=(homeGrid/charger).toFixed(1)+' hours';$('homeCheapCost').textContent=pounds(cheapCost);$('homePeakCost').textContent=peakCost===null?'Enter peak rate':pounds(peakCost);\n $('homeNote').textContent='Modelled from '+r.batteryKwh.toFixed(1)+' kWh added to the battery, adjusted for '+eff+'% home efficiency. Up to '+discountedCapacity.toFixed(1)+' kWh from the grid is priced at '+off+'p/kWh (one '+hours+'-hour allocation at '+charger+' kW); any remainder uses your standard rate. The model does not assume additional discounted blocks on later days.';\n r.homeEquivalent=homeTotal;r.publicPremium=homeTotal===null?null:r.total-homeTotal;r.homeGridKwh=homeGrid;r.homeCheapGridKwh=cheapGrid;r.homePeakGridKwh=peakGrid;\n}\nids.forEach(id=>$(id).addEventListener('input',calculate));
 $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-power]');if(!b)return;$('power').value=b.dataset.power;document.querySelectorAll('.pill').forEach(x=>x.classList.toggle('active',x===b));calculate()});
 function summary(r){return 'BMW ChargeCalc session\nBattery: '+r.s+'% → '+r.t+'%\nCharger: '+r.p+' kW advertised\nAverage power estimate: '+r.avg.toFixed(1)+' kW\nTariff: '+r.rate+'p/kWh\nEnergy into battery: '+r.batteryKwh.toFixed(2)+' kWh\nEnergy billed: '+r.gridKwh.toFixed(2)+' kWh\nEstimated time: '+Math.floor(r.hours)+'h '+Math.round(r.hours%1*60)+'m\nTotal: '+pounds(r.total)}
 $('copy').onclick=async()=>{const r=calculate();if(!r)return;try{await navigator.clipboard.writeText(summary(r));$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy summary',1400)}catch{$('copy').textContent='Copy unavailable'}};
