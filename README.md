@@ -16,3 +16,4 @@ The repository must be public on GitHub Free for free Pages hosting.
 - It is an estimate, not BMW telemetry. Temperature, preconditioning, battery condition, charger sharing and station limits affect actual sessions.
 - Cost uses grid energy adjusted by the selected efficiency and the tariff in p/kWh, plus any session fee.
 - Recent sessions are stored locally in the browser; no session data is sent to a server.
+\n\n## v1.3 – Octopus Intelligent Go comparison\n- Adds a public-versus-home charging comparison using a configurable 7p/kWh off-peak rate and six discounted hours per day.\n- Standard-rate price, home charger power and home charging efficiency are editable.\n- Models one six-hour discounted allocation per session; any remaining grid energy is priced at the standard rate.\n
